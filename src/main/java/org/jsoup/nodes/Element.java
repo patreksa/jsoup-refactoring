@@ -932,8 +932,7 @@ public class Element extends Node implements Iterable<Element> {
      * @return the new element, in the specified namespace
      */
     public Element appendElement(String tagName, String namespace) {
-        Parser parser = NodeUtils.parser(this);
-        Element child = new Element(parser.tagSet().valueOf(tagName, namespace, parser.settings()), baseUri());
+        Element child = createChild(tagName, namespace);
         appendChild(child);
         return child;
     }
@@ -957,10 +956,14 @@ public class Element extends Node implements Iterable<Element> {
      * @return the new element, in the specified namespace
      */
     public Element prependElement(String tagName, String namespace) {
-        Parser parser = NodeUtils.parser(this);
-        Element child = new Element(parser.tagSet().valueOf(tagName, namespace, parser.settings()), baseUri());
+        Element child = createChild(tagName, namespace);
         prependChild(child);
         return child;
+    }
+
+    private Element createChild(String tagName, String namespace) {
+        Parser parser = NodeUtils.parser(this);
+        return new Element(parser.tagSet().valueOf(tagName, namespace, parser.settings()), baseUri());
     }
 
     /**
