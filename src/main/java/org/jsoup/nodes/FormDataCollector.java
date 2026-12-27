@@ -29,8 +29,7 @@ final class FormDataCollector {
             addOptions(name, control);
         } else if ("checkbox".equalsIgnoreCase(type) || "radio".equalsIgnoreCase(type)) {
             if (control.hasAttr("checked")) {
-                String value = control.val();
-                add(name, value.isEmpty() ? "on" : value);
+                add(name, control.val().isEmpty() ? "on" : control.val());
             }
         } else {
             add(name, control.val());
