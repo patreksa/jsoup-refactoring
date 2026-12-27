@@ -71,13 +71,7 @@ public class Attribute implements Map.Entry<String, String>, Cloneable  {
         Validate.notNull(key);
         key = StringUtil.trimAsciiWhitespace(key);
         Validate.notEmpty(key); // trimming could potentially make empty, so validate here
-        if (parent != null) {
-            int i = parent.indexOfKey(this.key);
-            if (i != Attributes.NotFound) {
-                parent.keys[i] = key;
-                // Source ranges are index-aligned in the parent, so a key update keeps the same range.
-            }
-        }
+        if (parent != null) parent.renameKey(this.key, key);
         this.key = key;
     }
 
@@ -104,14 +98,7 @@ public class Attribute implements Map.Entry<String, String>, Cloneable  {
      @return the previous value (if was null; an empty string)
      */
     @Override public String setValue(@Nullable String val) {
-        String oldVal = this.val;
-        if (parent != null) {
-            int i = parent.indexOfKey(this.key);
-            if (i != Attributes.NotFound) {
-                oldVal = parent.get(this.key); // trust the container more
-                parent.vals[i] = val;
-            }
-        }
+        String oldVal = parent == null ? this.val : parent.replaceValue(key, val, this.val);
         this.val = val;
         return Attributes.checkNotNull(oldVal);
     }

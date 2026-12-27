@@ -76,6 +76,19 @@ public class Attributes implements Iterable<Attribute>, Cloneable {
         vals = Arrays.copyOf(vals, newCap);
     }
 
+    void renameKey(String oldKey, String newKey) {
+        int index = indexOfKey(oldKey);
+        if (index != NotFound) keys[index] = newKey;
+    }
+
+    @Nullable String replaceValue(String key, @Nullable String value, @Nullable String detachedValue) {
+        int index = indexOfKey(key);
+        if (index == NotFound) return detachedValue;
+        String oldValue = get(key);
+        vals[index] = value;
+        return oldValue;
+    }
+
     int indexOfKey(String key) {
         Validate.notNull(key);
         for (int i = 0; i < size; i++) {
