@@ -4,6 +4,7 @@ import org.jsoup.helper.Regex;
 import org.jsoup.internal.StringUtil;
 import org.jsoup.internal.QueryMode;
 import org.jsoup.helper.Validate;
+import org.jsoup.helper.ValidationException;
 import org.jsoup.internal.CssMatching.AttributeOperator;
 import org.jsoup.internal.CssMatching.CaseSensitivity;
 import org.jsoup.nodes.CDataNode;
@@ -500,7 +501,7 @@ public class QueryParser implements AutoCloseable {
         for (AttributeOperator candidate : AttributeOperators) {
             if (cq.matchChomp(candidate.symbol)) return candidate;
         }
-        throw new IllegalArgumentException("Attribute operator expected");
+        throw new ValidationException("Attribute operator expected");
     }
 
     private static Evaluator attributeEvaluator(AttributeOperator operator, String key, AttributeValue operand) {
