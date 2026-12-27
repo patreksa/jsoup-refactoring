@@ -491,12 +491,19 @@ public class QueryParser implements AutoCloseable {
         if (cq.isEmpty()) return prefix ? new Evaluator.AttributeStarting(key) : key.equals("*") ?
             new Evaluator.AttributeStarting("") : new Evaluator.Attribute(key);
         Validate.isFalse(prefix || key.equals("*"), "Attribute value comparison requires an attribute name");
-        AttributeOperator operator = null;
-        for (AttributeOperator candidate : AttributeOperators) {
-            if (cq.matchChomp(candidate.symbol)) { operator = candidate; break; }
-        }
-        Validate.notNull(operator, "Attribute operator expected");
+        AttributeOperator operator = consumeOperator(cq);
         AttributeValue operand = consumeAttributeValue(cq, extendedValues);
+        return attributeEvaluator(operator, key, operand);
+    }
+
+    private static AttributeOperator consumeOperator(TokenQueue cq) {
+        for (AttributeOperator candidate : AttributeOperators) {
+            if (cq.matchChomp(candidate.symbol)) return candidate;
+        }
+        throw new IllegalArgumentException("Attribute operator expected");
+    }
+
+    private static Evaluator attributeEvaluator(AttributeOperator operator, String key, AttributeValue operand) {
         String value = operand.value;
         CaseSensitivity flag = operand.flag;
         switch (operator) {
