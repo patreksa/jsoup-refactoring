@@ -614,16 +614,17 @@ public class Attributes implements Iterable<Attribute>, Cloneable {
             assert key != null;
             if (isInternalKey(key)) continue;
 
-            int here = 0, there = 0;
-            for (int j = 0; j < size; j++) {
-                if (key.equals(keys[j]) && Objects.equals(vals[i], vals[j])) here++;
-            }
-            for (int j = 0; j < that.size; j++) {
-                if (key.equals(that.keys[j]) && Objects.equals(vals[i], that.vals[j])) there++;
-            }
-            if (here != there) return false;
+            if (countMatches(key, vals[i]) != that.countMatches(key, vals[i])) return false;
         }
         return true;
+    }
+
+    private int countMatches(String key, @Nullable Object value) {
+        int count = 0;
+        for (int i = 0; i < size; i++) {
+            if (key.equals(keys[i]) && Objects.equals(value, vals[i])) count++;
+        }
+        return count;
     }
 
     /**

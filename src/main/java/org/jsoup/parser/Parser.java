@@ -11,6 +11,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
 /**
  Parses HTML or XML into a {@link org.jsoup.nodes.Document}. Generally, it is simpler to use one of the parse methods in
@@ -87,12 +88,7 @@ public class Parser implements Cloneable {
      @throws java.io.UncheckedIOException if an I/O error occurs in the Reader
      */
     public Document parseInput(Reader inputHtml, String baseUri) {
-        try {
-            lock.lock(); // using a lock vs synchronized to support loom threads
-            return treeBuilder.parse(inputHtml, baseUri, this);
-        } finally {
-            lock.unlock();
-        }
+        return withLock(() -> treeBuilder.parse(inputHtml, baseUri, this));
     }
 
     /**
@@ -105,12 +101,7 @@ public class Parser implements Cloneable {
      @since 1.24.1
      */
     public Attributes parseAttributes(String input) {
-        try {
-            lock.lock();
-            return treeBuilder.parseAttributes(new StringReader(input), this);
-        } finally {
-            lock.unlock();
-        }
+        return withLock(() -> treeBuilder.parseAttributes(new StringReader(input), this));
     }
 
     /**
@@ -135,9 +126,13 @@ public class Parser implements Cloneable {
      @throws java.io.UncheckedIOException if an I/O error occurs in the Reader
      */
     public List<Node> parseFragmentInput(Reader fragment, @Nullable Element context, String baseUri) {
+        return withLock(() -> treeBuilder.parseFragment(fragment, context, baseUri, this));
+    }
+
+    private <T> T withLock(Supplier<T> operation) {
+        lock.lock(); // use a lock instead of synchronized for virtual threads
         try {
-            lock.lock();
-            return treeBuilder.parseFragment(fragment, context, baseUri, this);
+            return operation.get();
         } finally {
             lock.unlock();
         }
