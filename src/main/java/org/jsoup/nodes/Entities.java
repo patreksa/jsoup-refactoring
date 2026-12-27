@@ -192,7 +192,29 @@ public class Entities {
         doEscape(data, accum, out.escapeMode(), out.charset(), options);
     }
 
-    private static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {
+    private static final class EscapeOptions {
+        private static final EscapeOptions[] Modes = new EscapeOptions[TrimTrailing << 1];
+        static {
+            for (int i = 0; i < Modes.length; i++) Modes[i] = new EscapeOptions(i);
+        }
+
+        final boolean normalise, trimLeading, trimTrailing, forAttribute, forText;
+
+        private EscapeOptions(int flags) {
+            normalise = (flags & Normalise) != 0;
+            trimLeading = (flags & TrimLeading) != 0;
+            trimTrailing = (flags & TrimTrailing) != 0;
+            forAttribute = (flags & ForAttribute) != 0;
+            forText = (flags & ForText) != 0;
+        }
+
+        static EscapeOptions of(int flags) {
+            return Modes[flags & (Modes.length - 1)];
+        }
+    }
+
+    private static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int flags) {
+        EscapeOptions options = EscapeOptions.of(flags);
         final CoreCharset coreCharset = CoreCharset.byName(charset.name());
         final CharsetEncoder fallback = encoderFor(charset);
         final int length = data.length();
@@ -204,11 +226,11 @@ public class Entities {
         for (int offset = 0; offset < length; offset += Character.charCount(codePoint)) {
             codePoint = data.codePointAt(offset);
 
-            if ((options & Normalise) != 0) {
+            if (options.normalise) {
                 if (StringUtil.isWhitespace(codePoint)) {
-                    if ((options & TrimLeading) != 0 && !reachedNonWhite) continue;
+                    if (options.trimLeading && !reachedNonWhite) continue;
                     if (lastWasWhite) continue;
-                    if ((options & TrimTrailing) != 0) {
+                    if (options.trimTrailing) {
                         skipped = true;
                         continue;
                     }
@@ -228,7 +250,7 @@ public class Entities {
         }
     }
 
-    private static void appendEscaped(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode,
+    private static void appendEscaped(int codePoint, QuietAppendable accum, EscapeOptions options, EscapeMode escapeMode,
         CoreCharset coreCharset, CharsetEncoder fallback) {
         // specific character range for xml 1.0; drop (not encode) if so
         if (EscapeMode.xhtml == escapeMode && !isValidXmlChar(codePoint)) {
@@ -253,7 +275,7 @@ public class Entities {
                     accum.append("&gt;");
                     break;
                 case '"':
-                    if ((options & ForAttribute) != 0) accum.append("&quot;");
+                    if (options.forAttribute) accum.append("&quot;");
                     else accum.append(c);
                     break;
                 case '\'':
@@ -294,8 +316,8 @@ public class Entities {
         else accum.append("&#xa0;");
     }
 
-    private static void appendApos(QuietAppendable accum, int options, EscapeMode escapeMode) {
-        if ((options & ForAttribute) != 0 && (options & ForText) != 0) {
+    private static void appendApos(QuietAppendable accum, EscapeOptions options, EscapeMode escapeMode) {
+        if (options.forAttribute && options.forText) {
             if (escapeMode == EscapeMode.xhtml) accum.append("&#x27;");
             else accum.append("&apos;");
         } else {
