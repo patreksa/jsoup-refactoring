@@ -4,7 +4,6 @@ import org.jsoup.helper.Validate;
 import org.jsoup.internal.QuietAppendable;
 import org.jsoup.internal.SharedConstants;
 import org.jsoup.internal.StringUtil;
-import org.jsoup.nodes.Document.OutputSettings.Syntax;
 import org.jsoup.parser.ParseSettings;
 import org.jspecify.annotations.Nullable;
 
@@ -15,7 +14,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +23,6 @@ import java.util.Set;
 
 import static org.jsoup.internal.Normalizer.asciiLowerCase;
 import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
-import static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;
 import static org.jsoup.nodes.Range.AttributeRange.UntrackedAttr;
 
 /**
@@ -561,41 +558,7 @@ public class Attributes implements Iterable<Attribute>, Cloneable {
     }
 
     final void html(final QuietAppendable accum, final Document.OutputSettings out) {
-        final int sz = size;
-        final Syntax syntax = out.syntax();
-        @Nullable Set<String> usedKeys = null; // avoid allocation for normal serialization
-        for (int i = 0; i < sz; i++) {
-            String key = keys[i];
-            assert key != null;
-            if (isInternalKey(key))
-                continue;
-            String validated = Attribute.getValidKey(key, syntax);
-            if (!validated.equals(key)) {
-                if (usedKeys == null)
-                    usedKeys = collectSourceKeys(syntax); // valid source names win regardless of attribute order
-                // preserve repaired attributes without outputting duplicate names
-                while (!usedKeys.add(comparisonKey(validated, syntax)))
-                    validated = StringUtil.concat('_', validated);
-            }
-            Attribute.htmlNoValidate(validated, (String) vals[i], accum.append(' '), out);
-        }
-    }
-
-    /** Collects source keys so repaired names can be made unique without changing valid names. */
-    private Set<String> collectSourceKeys(Syntax syntax) {
-        Set<String> sourceKeys = new HashSet<>(size);
-        for (int i = 0; i < size; i++) {
-            String key = keys[i];
-            assert key != null;
-            if (!isInternalKey(key))
-                sourceKeys.add(comparisonKey(key, syntax));
-        }
-        return sourceKeys;
-    }
-
-    /** Normalizes a key for the output syntax's case sensitivity. */
-    private static String comparisonKey(String key, Syntax syntax) {
-        return syntax == xml ? key : asciiLowerCase(key);
+        AttributeSerializer.write(this, accum, out);
     }
 
     /** Compares keys with the requested case sensitivity. */

@@ -1000,19 +1000,6 @@ public class HtmlTreeBuilder extends TreeBuilder {
         this.formElement = formElement;
     }
 
-    private static final class NoscriptState {
-        final Element boundary;
-        final @Nullable FormElement savedFormElement;
-
-        /**
-         Captures parser state isolated by the active noscript island.
-        */
-        NoscriptState(Element boundary, @Nullable FormElement formElement) {
-            this.boundary = boundary;
-            this.savedFormElement = formElement;
-        }
-    }
-
     /** Starts a noscript island, preserving parser-global state for restoration on close. */
     void startNoscript(Token.StartTag startTag) {
         Element boundary = insertElementFor(startTag);
@@ -1031,20 +1018,13 @@ public class HtmlTreeBuilder extends TreeBuilder {
         NoscriptState state = noscriptState;
         if (state == null)
             return false;
-        for (int pos = stack.size() - 1; pos >= 0; pos--) {
-            Element el = stack.get(pos);
-            if (el == state.boundary)
-                return false;
-            if (el.nameIs(name))
-                return true;
-        }
-        return false;
+        return state.inScope(stack, name);
     }
 
     /** Closes the active noscript subtree and restores isolated parser state. */
     private void endNoscript() {
         NoscriptState state = Validate.expectNotNull(noscriptState, "Bug: noscript fallback closed with no island state");
-        int boundary = noscriptBoundaryIndex(state);
+        int boundary = state.boundaryIndex(stack);
         if (boundary == -1) {
             error(this.state);
             restoreNoscriptState();
@@ -1055,15 +1035,6 @@ public class HtmlTreeBuilder extends TreeBuilder {
         while (stack.size() > boundary)
             pop();
         restoreNoscriptState();
-    }
-
-    /** Finds the active noscript boundary on the stack by identity. */
-    private int noscriptBoundaryIndex(NoscriptState state) {
-        for (int pos = stack.size() - 1; pos >= 0; pos--) {
-            if (stack.get(pos) == state.boundary)
-                return pos;
-        }
-        return -1;
     }
 
     /** Restores parser-global state from the active noscript island. */
