@@ -129,7 +129,25 @@ abstract class Token {
         final TreeBuilder treeBuilder;
         final boolean trackSource;
         private static final int AttrRangeWidth = 4;
-        int attrNameStart, attrNameEnd, attrValStart, attrValEnd;
+        private final AttributePositions positions = new AttributePositions();
+
+        private static final class AttributePositions {
+            int nameStart, nameEnd, valueStart, valueEnd;
+
+            void reset() {
+                nameStart = nameEnd = valueStart = valueEnd = UnsetPos;
+            }
+
+            void name(int start, int end) {
+                if (nameStart == UnsetPos) nameStart = start;
+                nameEnd = end;
+            }
+
+            void value(int start, int end) {
+                if (valueStart == UnsetPos) valueStart = start;
+                valueEnd = end;
+            }
+        }
         private @Nullable String @Nullable [] attrRangeNames;
         private int @Nullable [] attrRangePositions;
         private int attrRangeCount;
@@ -160,7 +178,7 @@ abstract class Token {
             hasEmptyAttrValue = false;
 
             if (trackSource)
-                attrNameStart = attrNameEnd = attrValStart = attrValEnd = UnsetPos;
+                positions.reset();
         }
 
         /* Limits runaway crafted HTML from spewing attributes and getting a little sluggish in ensureCapacity.
@@ -194,25 +212,25 @@ abstract class Token {
         private void trackAttributeRange(String name) {
             if (treeBuilder.trackSourceRange && isStartTag()) {
                 // if there's no value (e.g. boolean), make it an implicit range at current
-                if (!attrValue.hasData()) attrValStart = attrValEnd = attrNameEnd;
+                if (!attrValue.hasData()) positions.valueStart = positions.valueEnd = positions.nameEnd;
 
-                addAttributeRange(name, attrNameStart, attrNameEnd, attrValStart, attrValEnd);
+                addAttributeRange(name, positions);
             }
         }
 
         /**
          Stages an attribute range until the attributes are normalized and deduplicated.
          */
-        private void addAttributeRange(String name, int nameStart, int nameEnd, int valueStart, int valueEnd) {
+        private void addAttributeRange(String name, AttributePositions range) {
             ensureAttributeRangeCapacity(attrRangeCount + 1);
             assert attrRangeNames != null;
             assert attrRangePositions != null;
             attrRangeNames[attrRangeCount] = name;
             int rangeIndex = attrRangeIndex(attrRangeCount);
-            attrRangePositions[rangeIndex] = nameStart;
-            attrRangePositions[rangeIndex + 1] = nameEnd;
-            attrRangePositions[rangeIndex + 2] = valueStart;
-            attrRangePositions[rangeIndex + 3] = valueEnd;
+            attrRangePositions[rangeIndex] = range.nameStart;
+            attrRangePositions[rangeIndex + 1] = range.nameEnd;
+            attrRangePositions[rangeIndex + 2] = range.valueStart;
+            attrRangePositions[rangeIndex + 3] = range.valueEnd;
             attrRangeCount++;
         }
 
@@ -370,17 +388,11 @@ abstract class Token {
         }
 
         private void attrNamePos(int startPos, int endPos) {
-            if (trackSource) {
-                attrNameStart = attrNameStart > UnsetPos ? attrNameStart : startPos; // latches to first
-                attrNameEnd = endPos;
-            }
+            if (trackSource) positions.name(startPos, endPos);
         }
 
         private void attrValPos(int startPos, int endPos) {
-            if (trackSource) {
-                attrValStart = attrValStart > UnsetPos ? attrValStart : startPos; // latches to first
-                attrValEnd = endPos;
-            }
+            if (trackSource) positions.value(startPos, endPos);
         }
 
         @Override
