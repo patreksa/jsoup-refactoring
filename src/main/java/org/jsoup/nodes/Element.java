@@ -1801,7 +1801,9 @@ public class Element extends Node implements Iterable<Element> {
      */
     public Set<String> classNames() {
         Set<String> classNames = new LinkedHashSet<>(4);
-        collectClassNames(classNames);
+        if (attributes == null) return classNames;
+        String attr = attributes.getIgnoreCase("class");
+        collectClassNames(attr, 0, classNames);
         return classNames;
     }
 
@@ -1818,18 +1820,25 @@ public class Element extends Node implements Iterable<Element> {
      @since 1.23.1
      */
     public List<String> classList() {
-        List<String> classes = new ArrayList<>(4);
-        collectClassNames(classes);
-        if (classes.isEmpty()) return Collections.emptyList();
-        if (classes.size() == 1) return Collections.singletonList(classes.get(0));
-        return Collections.unmodifiableList(classes);
-    }
-
-    private void collectClassNames(Collection<String> classes) {
-        if (attributes == null) return;
+        if (attributes == null) return Collections.emptyList();
         String attr = attributes.getIgnoreCase("class");
         int length = attr.length();
         int start = nextClassStart(attr, 0, length);
+        if (start == length) return Collections.emptyList();
+        int end = nextClassEnd(attr, start, length);
+        String first = classToken(attr, start, end);
+        start = nextClassStart(attr, end, length);
+        if (start == length) return Collections.singletonList(first);
+
+        List<String> classes = new ArrayList<>(4);
+        classes.add(first);
+        collectClassNames(attr, start, classes);
+        return Collections.unmodifiableList(classes);
+    }
+
+    private static void collectClassNames(String attr, int offset, Collection<String> classes) {
+        int length = attr.length();
+        int start = nextClassStart(attr, offset, length);
         while (start < length) {
             int end = nextClassEnd(attr, start, length);
             classes.add(classToken(attr, start, end));
