@@ -1086,11 +1086,6 @@ public class Element extends Node implements Iterable<Element> {
     }
 
     /**
-     Gets an #id selector for this element, if it has a unique ID. Otherwise, returns an empty string.
-
-     @param ownerDoc the document that owns this element, if there is one
-     */
-    /**
      Get a CSS selector that will uniquely select this element.
      <p>
      If the element has an ID, returns #id; otherwise returns the parent (if any) CSS selector, followed by
