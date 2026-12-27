@@ -38,7 +38,7 @@ class FormDataRefactoringTest {
     }
 
     @Test void usesFirstOptionWhenNoneSelected() {
-        assertEquals("a", data("<select name=x><option>a<option>b</select>").get(0).value());
+        assertEquals("a", data("<select name=x><option value=a>a<option value=b>b</select>").get(0).value());
     }
 
     @Test void emptySelectContributesNothing() {
@@ -47,7 +47,7 @@ class FormDataRefactoringTest {
 
     @Test void preservesRepeatedNamesAndOrder() {
         List<Connection.KeyVal> values = data("<input name=x value=a><select name=x multiple>" +
-            "<option selected>b<option>ignored<option selected>c</select>");
+            "<option selected value=b>b<option>ignored<option selected value=c>c</select>");
         assertEquals(3, values.size());
         assertEquals("x", values.get(1).key());
         assertEquals("a", values.get(0).value());
