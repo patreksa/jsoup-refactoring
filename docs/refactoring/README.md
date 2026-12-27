@@ -2,6 +2,7 @@
 
 Исходный проект [jhy/jsoup](https://github.com/jhy/jsoup/tree/d90d57521d931db7bf7ee464a4c0a1a9293db088). Лицензия [MIT](../../LICENSE).
 
+- [Диаграммы классов в draw.io](jsoup-uml.drawio)
 - [Диаграмма пакетов](packages.md)
 - [Диаграмма классов до](form-before.md)
 - [Диаграмма классов после и сравнение](form-after.md)
