@@ -1838,13 +1838,7 @@ public class Element extends Node implements Iterable<Element> {
      @return this element
      */
     public Element addClass(String className) {
-        Validate.notNull(className);
-
-        Set<String> classes = classNames();
-        classes.add(className);
-        classNames(classes);
-
-        return this;
+        return changeClass(className, ClassChange.ADD);
     }
 
     /**
@@ -1853,13 +1847,7 @@ public class Element extends Node implements Iterable<Element> {
      @return this element
      */
     public Element removeClass(String className) {
-        Validate.notNull(className);
-
-        Set<String> classes = classNames();
-        classes.remove(className);
-        classNames(classes);
-
-        return this;
+        return changeClass(className, ClassChange.REMOVE);
     }
 
     /**
@@ -1868,16 +1856,19 @@ public class Element extends Node implements Iterable<Element> {
      @return this element
      */
     public Element toggleClass(String className) {
-        Validate.notNull(className);
+        return changeClass(className, ClassChange.TOGGLE);
+    }
 
+    private enum ClassChange { ADD, REMOVE, TOGGLE }
+
+    private Element changeClass(String className, ClassChange change) {
+        Validate.notNull(className);
         Set<String> classes = classNames();
-        if (classes.contains(className))
+        if (change == ClassChange.REMOVE || (change == ClassChange.TOGGLE && classes.contains(className)))
             classes.remove(className);
         else
             classes.add(className);
-        classNames(classes);
-
-        return this;
+        return classNames(classes);
     }
 
     /**
