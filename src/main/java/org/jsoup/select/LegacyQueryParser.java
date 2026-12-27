@@ -70,32 +70,28 @@ final class LegacyQueryParser {
         Validate.notEmpty(key);
         Validate.isFalse(asciiLowerCase(key).equals("abs:"), "Absolute attribute key must have a name");
         cq.consumeWhitespace();
-        final Evaluator eval;
-
         if (cq.isEmpty()) {
-            if (key.startsWith("^"))
-                eval = new Evaluator.AttributeStarting(key.substring(1));
-            else if (key.equals("*")) // any attribute
-                eval = new Evaluator.AttributeStarting("");
-            else
-                eval = new Evaluator.Attribute(key);
-        } else {
-            if (cq.matchChomp('='))
-                eval = new Evaluator.AttributeWithValue(key, cq.remainder());
-            else if (cq.matchChomp("!="))
-                eval = new Evaluator.AttributeWithValueNot(key, cq.remainder());
-            else if (cq.matchChomp("^="))
-                eval = new Evaluator.AttributeWithValueStarting(key, cq.remainder());
-            else if (cq.matchChomp("$="))
-                eval = new Evaluator.AttributeWithValueEnding(key, cq.remainder());
-            else if (cq.matchChomp("*="))
-                eval = new Evaluator.AttributeWithValueContaining(key, cq.remainder());
-            else if (cq.matchChomp("~="))
-                eval = new Evaluator.AttributeWithValueMatching(key, Regex.compile(cq.remainder()));
-            else
-                throw new Selector.SelectorParseException(
-                    "Could not parse attribute query '%s': unexpected token at '%s'", query, cq.remainder());
+            if (key.startsWith("^")) return new Evaluator.AttributeStarting(key.substring(1));
+            if (key.equals("*")) return new Evaluator.AttributeStarting("");
+            return new Evaluator.Attribute(key);
         }
-        return eval;
+        return comparison(cq, query, key);
+    }
+
+    private static Evaluator comparison(TokenQueue cq, String query, String key) {
+        if (cq.matchChomp('='))
+            return new Evaluator.AttributeWithValue(key, cq.remainder());
+        if (cq.matchChomp("!="))
+            return new Evaluator.AttributeWithValueNot(key, cq.remainder());
+        if (cq.matchChomp("^="))
+            return new Evaluator.AttributeWithValueStarting(key, cq.remainder());
+        if (cq.matchChomp("$="))
+            return new Evaluator.AttributeWithValueEnding(key, cq.remainder());
+        if (cq.matchChomp("*="))
+            return new Evaluator.AttributeWithValueContaining(key, cq.remainder());
+        if (cq.matchChomp("~="))
+            return new Evaluator.AttributeWithValueMatching(key, Regex.compile(cq.remainder()));
+        throw new Selector.SelectorParseException(
+                "Could not parse attribute query '%s': unexpected token at '%s'", query, cq.remainder());
     }
 }
