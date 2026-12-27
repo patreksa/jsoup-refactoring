@@ -1868,7 +1868,8 @@ public class Element extends Node implements Iterable<Element> {
             classes.remove(className);
         else
             classes.add(className);
-        return classNames(classes);
+        classNames(classes);
+        return this;
     }
 
     /**
