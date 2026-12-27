@@ -49,11 +49,7 @@ abstract class TreeBuilder {
         doc.parser(parser);
         this.parser = parser;
         settings = parser.settings();
-        reader = new CharacterReader(input);
-        trackSourceRange = parser.isTrackPosition();
-        reader.trackNewlines(parser.isTrackErrors() || trackSourceRange);
-        lineMap = trackSourceRange ? reader.lineMap() : null;
-        if (parser.isTrackErrors()) parser.getErrors().clear();
+        prepareReader(input, parser);
         tokeniser = new Tokeniser(this);
         stack.clear();
         stack.ensureCapacity(32);
@@ -63,6 +59,14 @@ abstract class TreeBuilder {
         currentToken = start; // init current token to the virtual start token.
         this.baseUri = baseUri;
         onNodeInserted(doc);
+    }
+
+    private void prepareReader(Reader input, Parser parser) {
+        reader = new CharacterReader(input);
+        trackSourceRange = parser.isTrackPosition();
+        reader.trackNewlines(parser.isTrackErrors() || trackSourceRange);
+        lineMap = trackSourceRange ? reader.lineMap() : null;
+        if (parser.isTrackErrors()) parser.getErrors().clear();
     }
 
     /** Closes the current input and releases parse resources without changing whether EOF was reached. */
