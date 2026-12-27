@@ -165,9 +165,7 @@ class Printer implements NodeFilter {
             if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent))
                 return false;
 
-            return prevSib == null ||
-                (!(prevSib instanceof TextNode) &&
-                    (isBlockEl(prevSib) || !(prevSib instanceof Element)));
+            return prevSib == null || !(prevSib instanceof TextNode || prevSib instanceof Element);
         }
 
         boolean isBlockEl(@Nullable Node node) {
