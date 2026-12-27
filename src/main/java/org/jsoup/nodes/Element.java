@@ -419,31 +419,27 @@ public class Element extends Node implements Iterable<Element> {
     }
 
     private static final String childElsKey = "jsoup.childEls";
-    private static final String childElsMod = "jsoup.childElsMod";
 
-    /** returns the cached child els, if they exist, and the modcount of our childnodes matches the stashed modcount */
-    @SuppressWarnings("unchecked")
-    @Nullable List<Element> cachedChildren() {
-        if (attributes == null || !attributes.hasUserData()) return null; // don't create empty userdata
-        Map<String, Object> userData = attributes.userData();
-        WeakReference<List<Element>> ref = (WeakReference<List<Element>>) userData.get(childElsKey);
-        if (ref != null) {
-            List<Element> els = ref.get();
-            if (els != null) {
-                Integer modCount = (Integer) userData.get(childElsMod);
-                if (modCount != null && modCount == childNodes.modCount())
-                    return els;
-            }
+    private static final class ChildElementsCache {
+        final WeakReference<List<Element>> elements;
+        final int version;
+
+        ChildElementsCache(List<Element> elements, int version) {
+            this.elements = new WeakReference<>(elements);
+            this.version = version;
         }
-        return null;
     }
 
-    /** caches the child els into the Attribute user data. */
+    @Nullable List<Element> cachedChildren() {
+        if (attributes == null || !attributes.hasUserData()) return null;
+        Object entry = attributes.userData().get(childElsKey);
+        if (!(entry instanceof ChildElementsCache)) return null;
+        ChildElementsCache cache = (ChildElementsCache) entry;
+        return cache.version == childNodes.modCount() ? cache.elements.get() : null;
+    }
+
     private void stashChildren(List<Element> els) {
-        Map<String, Object> userData = attributes().userData();
-        WeakReference<List<Element>> ref = new WeakReference<>(els);
-        userData.put(childElsKey, ref);
-        userData.put(childElsMod, childNodes.modCount());
+        attributes().userData().put(childElsKey, new ChildElementsCache(els, childNodes.modCount()));
     }
 
     /**
@@ -2048,7 +2044,6 @@ public class Element extends Node implements Iterable<Element> {
         if (attributes == null) return null;
         Attributes clone = attributes.clone();
         clone.userData(childElsKey, null);
-        clone.userData(childElsMod, null);
         return clone;
     }
 
