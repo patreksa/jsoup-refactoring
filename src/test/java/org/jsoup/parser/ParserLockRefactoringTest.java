@@ -49,7 +49,7 @@ class ParserLockRefactoringTest {
     }
 
     @Test void parsesEmptyFragmentFromReader() {
-        assertTrue(parser.parseFragmentInput(new StringReader(""), null, "").isEmpty());
+        assertTrue(parser.parseFragmentInput(new StringReader(""), new Element("div"), "").isEmpty());
         assertEquals(1, builder.fragments);
     }
 
