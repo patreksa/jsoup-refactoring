@@ -97,11 +97,22 @@ public final class CharacterReader implements AutoCloseable {
         - readFully = true when read = -1
          */
         lastIcSeq = null;
+        compactBuffer();
+        fillBuffer();
+        fillPoint = Math.min(bufLength, RefillPoint);
+
+        scanBufferForNewlines(); // if enabled, we index newline positions for line number tracking
+    }
+
+    private void compactBuffer() {
         consumed += bufPos;
         bufLength -= bufPos;
         if (bufLength > 0)
             System.arraycopy(charBuf, bufPos, charBuf, 0, bufLength);
         bufPos = 0;
+    }
+
+    private void fillBuffer() {
         while (bufLength < BufferSize) {
             try {
                 int read = reader.read(charBuf, bufLength, charBuf.length - bufLength);
@@ -117,9 +128,6 @@ public final class CharacterReader implements AutoCloseable {
                 throw new UncheckedIOException(e);
             }
         }
-        fillPoint = Math.min(bufLength, RefillPoint);
-
-        scanBufferForNewlines(); // if enabled, we index newline positions for line number tracking
     }
 
     /** Check if all remaining input has been buffered. */
