@@ -271,15 +271,20 @@ public class Entities {
                     else accum.append(c);
             }
         } else {
-            if (canEncode(coreCharset, codePoint, fallback)) {
-                // reads into charBuf - we go through these steps to avoid GC objects as much as possible (would be a new String and a new char[2] for each character)
-                char[] chars = charBuf.get();
-                int len = Character.toChars(codePoint, chars, 0);
-                accum.append(chars, 0, len);
-            } else {
-                appendEncoded(accum, escapeMode, codePoint);
-            }
+            appendSupplementary(codePoint, accum, escapeMode, coreCharset, fallback);
         }
+    }
+
+    private static void appendSupplementary(int codePoint, QuietAppendable accum, EscapeMode escapeMode,
+        CoreCharset coreCharset, CharsetEncoder fallback) {
+        if (!canEncode(coreCharset, codePoint, fallback)) {
+            appendEncoded(accum, escapeMode, codePoint);
+            return;
+        }
+        // Reuse the buffer to avoid allocating a String and a char array per code point.
+        char[] chars = charBuf.get();
+        int len = Character.toChars(codePoint, chars, 0);
+        accum.append(chars, 0, len);
     }
 
     private static final ThreadLocal<char[]> charBuf = ThreadLocal.withInitial(() -> new char[2]);
