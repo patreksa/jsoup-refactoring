@@ -461,10 +461,7 @@ public abstract class Node implements Cloneable {
         Validate.notEmpty(html);
 
         // Parse context - parent (because wrapping), this, or null
-        Element context =
-            parentNode != null && parentNode instanceof Element ? (Element) parentNode :
-                this instanceof Element ? (Element) this :
-                    null;
+        Element context = wrappingContext();
         List<Node> wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());
         Node wrapNode = wrapChildren.get(0);
         if (!(wrapNode instanceof Element)) // nothing to wrap with; noop
@@ -477,20 +474,23 @@ public abstract class Node implements Cloneable {
         deepest.addChildren(this); // side effect of tricking wrapChildren to lose first
 
         // remainder (unbalanced wrap, like <div></div><p></p> -- The <p> is remainder
-        if (wrapChildren.size() > 0) {
-            //noinspection ForLoopReplaceableByForEach (beacause it allocates an Iterator which is wasteful here)
-            for (int i = 0; i < wrapChildren.size(); i++) {
-                Node remainder = wrapChildren.get(i);
-                // if no parent, this could be the wrap node, so skip
-                if (wrap == remainder)
-                    continue;
-
-                if (remainder.parentNode != null)
-                    remainder.parentNode.removeChild(remainder);
-                wrap.after(remainder);
-            }
-        }
+        moveRemainder(wrapChildren, wrap);
         return this;
+    }
+
+    private @Nullable Element wrappingContext() {
+        if (parentNode instanceof Element) return (Element) parentNode;
+        return this instanceof Element ? (Element) this : null;
+    }
+
+    private static void moveRemainder(List<Node> wrapChildren, Element wrap) {
+        for (int i = 0; i < wrapChildren.size(); i++) {
+            Node remainder = wrapChildren.get(i);
+            if (wrap == remainder) continue;
+            if (remainder.parentNode != null)
+                remainder.parentNode.removeChild(remainder);
+            wrap.after(remainder);
+        }
     }
 
     /**
