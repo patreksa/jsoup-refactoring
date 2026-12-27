@@ -303,18 +303,26 @@ public class Document extends Element {
         OutputSettings.Syntax syntax = outputSettings().syntax();
 
         if (syntax == OutputSettings.Syntax.html) {
-            Element metaCharset = selectFirst("meta[charset]");
-            if (metaCharset != null) {
-                metaCharset.attr("charset", charset().displayName());
-            } else {
-                head().appendElement("meta").attr("charset", charset().displayName());
-            }
-            select("meta[name=charset]").remove(); // Remove obsolete elements
+            updateHtmlCharset();
         } else if (syntax == OutputSettings.Syntax.xml) {
-            XmlDeclaration decl = ensureXmlDecl();
-            decl.attr("version", "1.0");
-            decl.attr("encoding", charset().displayName());
+            updateXmlCharset();
         }
+    }
+
+    private void updateHtmlCharset() {
+        Element metaCharset = selectFirst("meta[charset]");
+        if (metaCharset != null) {
+            metaCharset.attr("charset", charset().displayName());
+        } else {
+            head().appendElement("meta").attr("charset", charset().displayName());
+        }
+        select("meta[name=charset]").remove(); // Remove obsolete elements
+    }
+
+    private void updateXmlCharset() {
+        XmlDeclaration decl = ensureXmlDecl();
+        decl.attr("version", "1.0");
+        decl.attr("encoding", charset().displayName());
     }
 
     private XmlDeclaration ensureXmlDecl() {
