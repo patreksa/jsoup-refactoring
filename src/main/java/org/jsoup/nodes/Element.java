@@ -1801,18 +1801,7 @@ public class Element extends Node implements Iterable<Element> {
      */
     public Set<String> classNames() {
         Set<String> classNames = new LinkedHashSet<>(4);
-        if (attributes == null) return classNames;
-
-        String classAttr = attributes.getIgnoreCase("class");
-        int len = classAttr.length();
-        for (int i = 0; i < len; ) {
-            int start = nextClassStart(classAttr, i, len);
-            if (start == len) break;
-
-            int end = nextClassEnd(classAttr, start, len);
-            classNames.add(classToken(classAttr, start, end));
-            i = end;
-        }
+        collectClassNames(classNames);
         return classNames;
     }
 
@@ -1829,31 +1818,25 @@ public class Element extends Node implements Iterable<Element> {
      @since 1.23.1
      */
     public List<String> classList() {
-        if (attributes == null) return Collections.emptyList();
-
-        String attr = attributes.getIgnoreCase("class");
-        int len = attr.length();
-        int start = nextClassStart(attr, 0, len);
-        if (start == len) return Collections.emptyList();
-
-        int end = nextClassEnd(attr, start, len);
-        String first = classToken(attr, start, end);
-        start = nextClassStart(attr, end, len);
-        if (start == len) return Collections.singletonList(first);
-
         List<String> classes = new ArrayList<>(4);
-        classes.add(first);
-        do {
-            end = nextClassEnd(attr, start, len);
-            classes.add(classToken(attr, start, end));
-            start = nextClassStart(attr, end, len);
-        } while (start < len);
+        collectClassNames(classes);
+        if (classes.isEmpty()) return Collections.emptyList();
+        if (classes.size() == 1) return Collections.singletonList(classes.get(0));
         return Collections.unmodifiableList(classes);
     }
 
-    /**
-     Find the next class token start.
-     */
+    private void collectClassNames(Collection<String> classes) {
+        if (attributes == null) return;
+        String attr = attributes.getIgnoreCase("class");
+        int length = attr.length();
+        int start = nextClassStart(attr, 0, length);
+        while (start < length) {
+            int end = nextClassEnd(attr, start, length);
+            classes.add(classToken(attr, start, end));
+            start = nextClassStart(attr, end, length);
+        }
+    }
+
     private static int nextClassStart(String classAttr, int offset, int len) {
         while (offset < len && StringUtil.isWhitespace(classAttr.charAt(offset))) offset++;
         return offset;
