@@ -7,7 +7,7 @@ import org.jsoup.select.Elements;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Collects successful form controls in document order without collapsing repeated names. */
+/** Collects successful form controls in the supplied order without collapsing repeated names. */
 final class FormDataCollector {
     private final List<Connection.KeyVal> data = new ArrayList<>();
 
