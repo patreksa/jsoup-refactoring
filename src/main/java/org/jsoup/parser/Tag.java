@@ -62,10 +62,10 @@ public class Tag implements Cloneable {
      */
     public static int RcDataRecover = 1 << 11;
 
-    String namespace;
-    String tagName;
-    String normalName; // always the lower case version of this tag, regardless of case preservation mode
-    int options = 0;
+    private String namespace;
+    private String tagName;
+    private String normalName; // always the lower case version of this tag, regardless of case preservation mode
+    private int options = 0;
     private int parserOptions = 0; // internal tree-builder options; see HtmlTagOptions
 
     /**
@@ -230,6 +230,13 @@ public class Tag implements Cloneable {
         // considered known if touched, unless explicitly clearing known
         if (option != Tag.Known) options |= Tag.Known;
         return this;
+    }
+
+    /** Creates a case-preserving copy of a tag already matched by its normalized name. */
+    Tag copyWithCase(String name) {
+        Tag copy = clone();
+        copy.tagName = name;
+        return copy;
     }
 
     /**
