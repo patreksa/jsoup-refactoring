@@ -100,8 +100,7 @@ public class ControllableInputStream extends FilterInputStream {
         else buff.uncap();
 
         while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one
-            if (timeout.expired())
-                throw new SocketTimeoutException("Read timeout");
+            timeout.checkDeadline();
 
             try {
                 final int read = super.read(b, off, len);
@@ -241,7 +240,7 @@ public class ControllableInputStream extends FilterInputStream {
      */
     public boolean checkTruncated() throws IOException {
         while (!truncated && maxSize != 0 && remaining <= 0) {
-            if (timeout.expired()) throw new SocketTimeoutException("Read timeout");
+            timeout.checkDeadline();
             try {
                 truncated = buff.hasMore();
                 break;
@@ -303,7 +302,11 @@ public class ControllableInputStream extends FilterInputStream {
             return millis == 0 ? Disabled : new ReadTimeout(startNanos, millis * 1000000);
         }
 
-        boolean expired() {
+        void checkDeadline() throws SocketTimeoutException {
+            if (expired()) throw new SocketTimeoutException("Read timeout");
+        }
+
+        private boolean expired() {
             return durationNanos != 0 && System.nanoTime() - startNanos > durationNanos;
         }
 
