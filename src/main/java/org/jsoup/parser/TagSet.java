@@ -94,8 +94,8 @@ public class TagSet {
         }
         tag.setParserOptions();
 
-        tags.computeIfAbsent(tag.namespace(), ns -> new HashMap<>())
-            .put(tag.name(), tag);
+        tags.computeIfAbsent(tag.registryNamespace(), ns -> new HashMap<>())
+            .put(tag.registryName(), tag);
     }
 
     /**

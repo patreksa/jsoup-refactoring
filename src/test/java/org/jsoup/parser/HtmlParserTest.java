@@ -3214,7 +3214,7 @@ public class HtmlParserTest {
         String html = "<svg><script>a < b</script></svg>";
         Document doc = Jsoup.parse(html);
         Element script = doc.expectFirst("script");
-        assertEquals(Parser.NamespaceSvg, script.tag().namespace);
+        assertEquals(Parser.NamespaceSvg, script.tag().namespace());
         assertTrue(script.tag().is(Tag.Data));
 
         DataNode data = (DataNode) script.childNode(0);
@@ -3228,7 +3228,7 @@ public class HtmlParserTest {
         String html = "<svg><data>a < b</data><data id=fragment></data></svg>";
         Document doc = Jsoup.parse(html, Parser.htmlParser().tagSet(tagSet));
         Element data = doc.expectFirst("data");
-        assertEquals(Parser.NamespaceSvg, data.tag().namespace);
+        assertEquals(Parser.NamespaceSvg, data.tag().namespace());
         assertEquals("", data.text());
         assertEquals("a < b", data.data());
         assertEquals("<data>a < b</data>", data.outerHtml());

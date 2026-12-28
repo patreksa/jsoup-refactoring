@@ -232,6 +232,14 @@ public class Tag implements Cloneable {
         return this;
     }
 
+    final String registryName() {
+        return tagName;
+    }
+
+    final String registryNamespace() {
+        return namespace;
+    }
+
     /** Creates a case-preserving copy of a tag already matched by its normalized name. */
     Tag copyWithCase(String name) {
         Tag copy = clone();
