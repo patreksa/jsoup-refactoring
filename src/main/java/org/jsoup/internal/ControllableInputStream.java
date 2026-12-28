@@ -21,8 +21,7 @@ import static org.jsoup.internal.SharedConstants.DefaultBufferSize;
 public class ControllableInputStream extends FilterInputStream {
     private final SimpleBufferedInput buff; // super.in, but typed as SimpleBufferedInput
     private int maxSize;                    // logical cap exposed to callers (0 == unlimited)
-    private long startTime;                 // start time for timeout checks, nanos
-    private long timeout = 0;               // optional max time of request
+    private ReadTimeout timeout = ReadTimeout.Disabled;
     private int remaining;                  // how many bytes may still be returned to caller under the current cap
     private int markPos;                    // logical readPos snapshot for InputStream.mark/reset (not a buffer cursor)
     private boolean interrupted;            // true if Thread.interrupted() was detected, used to latch interrupted state
@@ -42,7 +41,6 @@ public class ControllableInputStream extends FilterInputStream {
         this.maxSize = maxSize;
         remaining = maxSize;
         markPos = -1;
-        startTime = System.nanoTime();
     }
 
     /**
@@ -102,7 +100,7 @@ public class ControllableInputStream extends FilterInputStream {
         else buff.uncap();
 
         while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one
-            if (expired())
+            if (timeout.expired())
                 throw new SocketTimeoutException("Read timeout");
 
             try {
@@ -119,7 +117,7 @@ public class ControllableInputStream extends FilterInputStream {
                 emitProgress();
                 return read;
             } catch (SocketTimeoutException e) {
-                if (expired() || timeout == 0)
+                if (timeout.shouldStopRetrying())
                     throw e;
             }
         }
@@ -243,12 +241,12 @@ public class ControllableInputStream extends FilterInputStream {
      */
     public boolean checkTruncated() throws IOException {
         while (!truncated && maxSize != 0 && remaining <= 0) {
-            if (expired()) throw new SocketTimeoutException("Read timeout");
+            if (timeout.expired()) throw new SocketTimeoutException("Read timeout");
             try {
                 truncated = buff.hasMore();
                 break;
             } catch (SocketTimeoutException e) {
-                if (expired() || timeout == 0) throw e;
+                if (timeout.shouldStopRetrying()) throw e;
             }
         }
         return truncated;
@@ -270,8 +268,7 @@ public class ControllableInputStream extends FilterInputStream {
     }
 
     public ControllableInputStream timeout(long startTimeNanos, long timeoutMillis) {
-        this.startTime = startTimeNanos;
-        this.timeout = timeoutMillis * 1000000;
+        timeout = ReadTimeout.fromMillis(startTimeNanos, timeoutMillis);
         return this;
     }
 
@@ -292,13 +289,27 @@ public class ControllableInputStream extends FilterInputStream {
         return this;
     }
 
-    private boolean expired() {
-        if (timeout == 0)
-            return false;
+    private static final class ReadTimeout {
+        static final ReadTimeout Disabled = new ReadTimeout(0, 0);
+        private final long startNanos;
+        private final long durationNanos;
 
-        final long now = System.nanoTime();
-        final long dur = now - startTime;
-        return (dur > timeout);
+        private ReadTimeout(long startNanos, long durationNanos) {
+            this.startNanos = startNanos;
+            this.durationNanos = durationNanos;
+        }
+
+        static ReadTimeout fromMillis(long startNanos, long millis) {
+            return millis == 0 ? Disabled : new ReadTimeout(startNanos, millis * 1000000);
+        }
+
+        boolean expired() {
+            return durationNanos != 0 && System.nanoTime() - startNanos > durationNanos;
+        }
+
+        boolean shouldStopRetrying() {
+            return durationNanos == 0 || expired();
+        }
     }
 
     public BufferedInputStream inputStream() {
