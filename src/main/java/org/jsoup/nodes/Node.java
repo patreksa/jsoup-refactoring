@@ -681,6 +681,18 @@ public abstract class Node implements Cloneable {
         return siblings;
     }
 
+    /** Returns the next node in depth-first order without leaving the given root. */
+    final @Nullable Node nextInTree(Node root) {
+        if (childNodeSize() > 0) return childNode(0);
+        Node node = this;
+        while (node != null && !root.equals(node)) {
+            Node sibling = node.nextSibling();
+            if (sibling != null) return sibling;
+            node = node.parent();
+        }
+        return null;
+    }
+
     /**
      Get this node's next sibling.
      @return next sibling, or {@code null} if this is the last sibling
