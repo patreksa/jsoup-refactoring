@@ -61,7 +61,7 @@ enum HtmlTreeBuilderState {
                 tb.insertCommentNode(t.asComment());
             } else if (isWhitespace(t)) {
                 tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
-            } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
+            } else if (t.isStartTag("html")) {
                 tb.insertElementFor(t.asStartTag());
                 tb.transition(BeforeHead);
             } else if (t.isEndTag() && (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
@@ -90,9 +90,9 @@ enum HtmlTreeBuilderState {
             } else if (t.isDoctype()) {
                 tb.error(this);
                 return false;
-            } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
+            } else if (t.isStartTag("html")) {
                 return InBody.process(t, tb); // does not transition
-            } else if (t.isStartTag() && t.asStartTag().normalName().equals("head")) {
+            } else if (t.isStartTag("head")) {
                 Element head = tb.insertElementFor(t.asStartTag());
                 tb.setHeadElement(head);
                 tb.transition(InHead);
@@ -1098,7 +1098,7 @@ enum HtmlTreeBuilderState {
     },
     InCaption {
         @Override boolean process(Token t, HtmlTreeBuilder tb) {
-            if (t.isEndTag() && t.asEndTag().normalName().equals("caption")) {
+            if (t.isEndTag("caption")) {
                 if (!tb.inTableScope("caption")) { // fragment case
                     tb.error(this);
                     return false;
@@ -1111,7 +1111,7 @@ enum HtmlTreeBuilderState {
                 }
             } else if ((
                     t.isStartTag() && inSorted(t.asStartTag().normalName(), InCellCol) ||
-                            t.isEndTag() && t.asEndTag().normalName().equals("table"))
+                            t.isEndTag("table"))
                     ) {
                 // same as above but processes after transition
                 if (!tb.inTableScope("caption")) { // fragment case
@@ -1480,9 +1480,9 @@ enum HtmlTreeBuilderState {
             } else if (t.isDoctype()) {
                 tb.error(this);
                 return false;
-            } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
+            } else if (t.isStartTag("html")) {
                 return tb.process(t, InBody);
-            } else if (t.isEndTag() && t.asEndTag().normalName().equals("html")) {
+            } else if (t.isEndTag("html")) {
                 if (tb.isFragmentParsing()) {
                     tb.error(this);
                     return false;
@@ -1526,7 +1526,7 @@ enum HtmlTreeBuilderState {
                         tb.error(this);
                         return false;
                 }
-            } else if (t.isEndTag() && t.asEndTag().normalName().equals("frameset")) {
+            } else if (t.isEndTag("frameset")) {
                 if (!tb.currentElementIs("frameset")) { // spec checks if el is html; deviate to confirm we are about to pop the frameset el
                     tb.error(this);
                     return false;
@@ -1557,11 +1557,11 @@ enum HtmlTreeBuilderState {
             } else if (t.isDoctype()) {
                 tb.error(this);
                 return false;
-            } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
+            } else if (t.isStartTag("html")) {
                 return tb.process(t, InBody);
-            } else if (t.isEndTag() && t.asEndTag().normalName().equals("html")) {
+            } else if (t.isEndTag("html")) {
                 tb.transition(AfterAfterFrameset);
-            } else if (t.isStartTag() && t.asStartTag().normalName().equals("noframes")) {
+            } else if (t.isStartTag("noframes")) {
                 return tb.process(t, InHead);
             } else if (t.isEOF()) {
                 // cool your heels, we're complete
@@ -1576,7 +1576,7 @@ enum HtmlTreeBuilderState {
         @Override boolean process(Token t, HtmlTreeBuilder tb) {
             if (t.isComment()) {
                 tb.insertCommentNode(t.asComment(), tb.getDocument());
-            } else if (t.isDoctype() || (t.isStartTag() && t.asStartTag().normalName().equals("html"))) {
+            } else if (t.isDoctype() || (t.isStartTag("html"))) {
                 return tb.process(t, InBody);
             } else if (isWhitespace(t)) {
                 // spec deviation - body and html still on stack, but want this space to go after </html>
@@ -1596,11 +1596,11 @@ enum HtmlTreeBuilderState {
         @Override boolean process(Token t, HtmlTreeBuilder tb) {
             if (t.isComment()) {
                 tb.insertCommentNode(t.asComment(), tb.getDocument());
-            } else if (t.isDoctype() || isWhitespace(t) || (t.isStartTag() && t.asStartTag().normalName().equals("html"))) {
+            } else if (t.isDoctype() || isWhitespace(t) || (t.isStartTag("html"))) {
                 return tb.process(t, InBody);
             } else if (t.isEOF()) {
                 // nice work chuck
-            } else if (t.isStartTag() && t.asStartTag().normalName().equals("noframes")) {
+            } else if (t.isStartTag("noframes")) {
                 return tb.process(t, InHead);
             } else {
                 tb.error(this);
