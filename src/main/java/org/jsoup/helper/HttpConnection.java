@@ -618,7 +618,7 @@ public class HttpConnection implements Connection {
         private boolean followRedirects;
         private final Collection<Connection.KeyVal> data;
         private @Nullable Object body = null; // String or InputStream
-        @Nullable String mimeBoundary;
+        private @Nullable String mimeBoundary;
         private boolean ignoreHttpErrors = false;
         private boolean ignoreContentType = false;
         private Parser parser;
@@ -790,6 +790,28 @@ public class HttpConnection implements Connection {
             return body instanceof InputStream ? (InputStream) body : null;
         }
 
+        private void prepareContentType() {
+            final String contentType = header(CONTENT_TYPE);
+            String bound = contentType != null && contentType.contains(MULTIPART_FORM_DATA) ? mimeBoundary : null;
+            if (contentType != null) {
+                // no-op; don't add content type as already set (e.g. for requestBody())
+                // todo - if content type already set, we could add charset
+
+                // if user has set content type to multipart/form-data, auto add boundary.
+                if (contentType.contains(MULTIPART_FORM_DATA) && !contentType.contains("boundary")) {
+                    bound = DataUtil.mimeBoundary();
+                    header(CONTENT_TYPE, MULTIPART_FORM_DATA + "; boundary=" + bound);
+                }
+
+            } else if (needsMultipart(this)) {
+                bound = DataUtil.mimeBoundary();
+                header(CONTENT_TYPE, MULTIPART_FORM_DATA + "; boundary=" + bound);
+            } else {
+                header(CONTENT_TYPE, FORM_URL_ENCODED + "; charset=" + postDataCharset());
+            }
+            mimeBoundary = bound;
+        }
+
         @Override
         public Request parser(Parser parser) {
             this.parser = parser;
@@ -917,7 +939,7 @@ public class HttpConnection implements Connection {
             if (!req.data().isEmpty() && (!supportsBody || hasBody))
                 serialiseRequestUrl(req);
             else if (supportsBody)
-                setOutputContentType(req);
+                req.prepareContentType();
 
             long startTime = System.nanoTime();
             RequestExecutor executor = RequestDispatch.get(req, prevRes);
@@ -1280,29 +1302,6 @@ public class HttpConnection implements Connection {
                 }
             }
             return foundNonAscii;
-        }
-
-        private static void setOutputContentType(final HttpConnection.Request req) {
-            final String contentType = req.header(CONTENT_TYPE);
-            String bound = contentType != null && contentType.contains(MULTIPART_FORM_DATA) ? req.mimeBoundary : null;
-            if (contentType != null) {
-                // no-op; don't add content type as already set (e.g. for requestBody())
-                // todo - if content type already set, we could add charset
-
-                // if user has set content type to multipart/form-data, auto add boundary.
-                if(contentType.contains(MULTIPART_FORM_DATA) && !contentType.contains("boundary")) {
-                    bound = DataUtil.mimeBoundary();
-                    req.header(CONTENT_TYPE, MULTIPART_FORM_DATA + "; boundary=" + bound);
-                }
-
-            }
-            else if (needsMultipart(req)) {
-                bound = DataUtil.mimeBoundary();
-                req.header(CONTENT_TYPE, MULTIPART_FORM_DATA + "; boundary=" + bound);
-            } else {
-                req.header(CONTENT_TYPE, FORM_URL_ENCODED + "; charset=" + req.postDataCharset());
-            }
-            req.mimeBoundary = bound;
         }
 
         static void writePost(final HttpConnection.Request req, final OutputStream outputStream) throws IOException {
