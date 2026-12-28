@@ -33,6 +33,7 @@ class RefactoringIntegrationTest {
         Document doc = Jsoup.parse("<form id=f><input name=choice value=old></form>" +
             "<input form=f name=choice value=external>", "https://example.test/form");
         FormElement form = doc.expectForm("#f");
+        form.addElement(doc.expectFirst("input[form=f]"));
         Connection first = form.submit();
         form.expectFirst("input").remove();
         form.append("<select name=choice multiple><option selected value=a><option selected value=b></select>");
