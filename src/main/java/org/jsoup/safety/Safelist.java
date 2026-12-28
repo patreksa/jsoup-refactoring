@@ -12,6 +12,8 @@ import org.jsoup.nodes.Attribute;
 import org.jsoup.nodes.Attributes;
 import org.jsoup.nodes.Element;
 
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -605,6 +607,26 @@ public class Safelist {
 
     private static boolean isValidAnchor(String value) {
         return value.startsWith("#") && !value.matches(".*\\s.*");
+    }
+
+    /** Applies link-specific exceptions to the tag's enforced attributes. */
+    Attributes enforcedFor(Element sourceEl) {
+        Attributes enforcedAttrs = getEnforcedAttributes(sourceEl.tagName());
+        // special case for <a href rel=nofollow>, only apply to external links:
+        if (sourceEl.nameIs("a") && enforcedAttrs.get("rel").equals("nofollow")) {
+            String href = sourceEl.absUrl("href");
+            if (!href.isEmpty()) {
+                try {
+                    URL baseUrl = new URL(sourceEl.baseUri());
+                    URL linkUrl = new URL(href);
+                    String baseHost = baseUrl.getHost();
+                    if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) // same site, so don't set the nofollow
+                        enforcedAttrs.remove("rel");
+                } catch (MalformedURLException ignored) {}
+            }
+        }
+
+        return enforcedAttrs;
     }
 
     /**
