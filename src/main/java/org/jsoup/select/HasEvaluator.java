@@ -59,6 +59,23 @@ final class HasEvaluator extends Evaluator {
         return ":has(" + selector + ')';
     }
 
+    enum TraversalMode {
+        Children(false, false, false),
+        Descendants(false, true, false),
+        Siblings(true, false, false),
+        SiblingTrees(true, true, false),
+        NextSibling(true, false, true),
+        NextSiblingTree(true, true, true);
+
+        final boolean startsAtSibling, descend, nextSiblingOnly;
+
+        TraversalMode(boolean startsAtSibling, boolean descend, boolean nextSiblingOnly) {
+            this.startsAtSibling = startsAtSibling;
+            this.descend = descend;
+            this.nextSiblingOnly = nextSiblingOnly;
+        }
+    }
+
     /**
      Searches the children, descendants, or following siblings needed by a {@code :has()} query.
      For example, {@code :has(> a)} checks children, while {@code :has(+ div span)} checks the next sibling and its descendants.
@@ -74,11 +91,11 @@ final class HasEvaluator extends Evaluator {
         final boolean nextSiblingOnly;
         private final boolean wantsNodes;
 
-        Traversal(ArrayList<Evaluator> alternatives, boolean startsAtSibling, boolean descend, boolean nextSiblingOnly) {
+        Traversal(ArrayList<Evaluator> alternatives, TraversalMode mode) {
             evaluator = alternatives.size() == 1 ? alternatives.get(0) : new CombiningEvaluator.Or(alternatives);
-            this.startsAtSibling = startsAtSibling;
-            this.descend = descend;
-            this.nextSiblingOnly = nextSiblingOnly;
+            this.startsAtSibling = mode.startsAtSibling;
+            this.descend = mode.descend;
+            this.nextSiblingOnly = mode.nextSiblingOnly;
             wantsNodes = evaluator.wantsNodes();
         }
 

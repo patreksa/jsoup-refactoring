@@ -16,6 +16,7 @@ import org.jsoup.nodes.ProcessingInstruction;
 import org.jsoup.nodes.TextNode;
 import org.jsoup.parser.TokenQueue;
 import org.jsoup.select.HasEvaluator.Traversal;
+import org.jsoup.select.HasEvaluator.TraversalMode;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -616,25 +617,30 @@ public class QueryParser implements AutoCloseable {
     private List<Traversal> planTraversals(SelectorGroup group) {
         List<Traversal> traversals = new ArrayList<>();
         ArrayList<Evaluator> alternatives = new ArrayList<>();
-        boolean startsAtSibling = false, descend = false, nextSiblingOnly = false;
+        TraversalMode mode = TraversalMode.Descendants;
         for (ComplexSelector selector : group.selectors) {
-            char leading = selector.leadingCombinator;
-            boolean siblings = leading == '+' || leading == '~';
-            boolean trees = selector.compounds.size() > 1 || !siblings && leading != '>';
-            boolean nextOnly = leading == '+' && !selector.wantsNodes() &&
-                !selector.combinators.contains('+') && !selector.combinators.contains('~');
-            if (!alternatives.isEmpty() &&
-                (siblings != startsAtSibling || trees != descend || nextOnly != nextSiblingOnly)) {
-                traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));
+            TraversalMode next = traversalMode(selector);
+            if (!alternatives.isEmpty() && next != mode) {
+                traversals.add(new Traversal(alternatives, mode));
                 alternatives = new ArrayList<>();
             }
             alternatives.add(selector.relativeEvaluator());
-            startsAtSibling = siblings;
-            descend = trees;
-            nextSiblingOnly = nextOnly;
+            mode = next;
         }
-        traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));
+        traversals.add(new Traversal(alternatives, mode));
         return traversals;
+    }
+
+    private static TraversalMode traversalMode(ComplexSelector selector) {
+        char leading = selector.leadingCombinator;
+        boolean siblings = leading == '+' || leading == '~';
+        boolean trees = selector.compounds.size() > 1 || !siblings && leading != '>';
+        boolean nextOnly = leading == '+' && !selector.wantsNodes() &&
+            !selector.combinators.contains('+') && !selector.combinators.contains('~');
+
+        if (!siblings) return trees ? TraversalMode.Descendants : TraversalMode.Children;
+        if (nextOnly) return trees ? TraversalMode.NextSiblingTree : TraversalMode.NextSibling;
+        return trees ? TraversalMode.SiblingTrees : TraversalMode.Siblings;
     }
 
     // pseudo selector :is()
