@@ -464,6 +464,8 @@ public class TokenQueue implements AutoCloseable {
         throw new IllegalArgumentException("Unclosed CSS string");
     }
 
+    private static final int MaxCssEscapeDigits = 6;
+
     private void consumeCssEscapeSequenceInto(StringBuilder out) {
         if (isEmpty()) {
             out.append(Replacement);
@@ -475,7 +477,7 @@ public class TokenQueue implements AutoCloseable {
             out.append(firstEscaped);
         } else {
             reader.unconsume(); // put back the first hex digit
-            String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits
+            String hexString = reader.consumeMatching(StringUtil::isHexDigit, MaxCssEscapeDigits);
             int codePoint;
             try {
                 codePoint = Integer.parseInt(hexString, 16);

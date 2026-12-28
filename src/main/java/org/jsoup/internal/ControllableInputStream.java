@@ -298,8 +298,10 @@ public class ControllableInputStream extends FilterInputStream {
             this.durationNanos = durationNanos;
         }
 
+        private static final long NanosPerMillis = 1_000_000L;
+
         static ReadTimeout fromMillis(long startNanos, long millis) {
-            return millis == 0 ? Disabled : new ReadTimeout(startNanos, millis * 1000000);
+            return millis == 0 ? Disabled : new ReadTimeout(startNanos, millis * NanosPerMillis);
         }
 
         void checkDeadline() throws SocketTimeoutException {
