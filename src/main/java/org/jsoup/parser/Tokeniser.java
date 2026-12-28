@@ -304,13 +304,15 @@ final class Tokeniser {
     }
 
     Token.StartTag beginStartTag() {
-        Token.StartTag start = startPending.reset();
+        startPending.reset();
+        Token.StartTag start = startPending;
         tagPending = start;
         return start;
     }
 
     Token.EndTag beginEndTag() {
-        Token.EndTag end = endPending.reset();
+        endPending.reset();
+        Token.EndTag end = endPending;
         tagPending = end;
         return end;
     }
