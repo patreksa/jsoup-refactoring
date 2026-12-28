@@ -624,6 +624,14 @@ abstract class Token {
         return (Doctype) this;
     }
 
+    final boolean isStartTag(String name) {
+        return isStartTag() && asStartTag().normalName().equals(name);
+    }
+
+    final boolean isEndTag(String name) {
+        return isEndTag() && asEndTag().normalName().equals(name);
+    }
+
     final boolean isStartTag() {
         return type == TokenType.StartTag;
     }
