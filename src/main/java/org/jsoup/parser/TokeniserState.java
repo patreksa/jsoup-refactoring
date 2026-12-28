@@ -46,7 +46,7 @@ enum TokeniserState {
             } else if (c == '&' && t.isWhitespaceReference()) {
                 // whitespace references eg &#32; will extend this run; others will unread until after the whitespace token
                 r.advance();
-                int[] ref = t.consumeCharacterReference(null, false, false);
+                int[] ref = t.consumeCharacterReference(null, Tokeniser.ReferenceMode.Text);
                 assert ref != null;
                 t.emit(ref);
             } else {
@@ -701,7 +701,7 @@ enum TokeniserState {
                     t.transition(AfterAttributeValue_quoted);
                     break;
                 case '&':
-                    int[] ref = t.consumeCharacterReference('"', true, false);
+                    int[] ref = t.consumeCharacterReference('"', Tokeniser.ReferenceMode.Attribute);
                     if (ref != null)
                         t.tagPending.appendAttributeValue(ref, pos, r.pos());
                     else
@@ -736,7 +736,7 @@ enum TokeniserState {
                     t.transition(AfterAttributeValue_quoted);
                     break;
                 case '&':
-                    int[] ref = t.consumeCharacterReference('\'', true, false);
+                    int[] ref = t.consumeCharacterReference('\'', Tokeniser.ReferenceMode.Attribute);
                     if (ref != null)
                         t.tagPending.appendAttributeValue(ref, pos, r.pos());
                     else
@@ -773,7 +773,7 @@ enum TokeniserState {
                     t.transition(BeforeAttributeName);
                     break;
                 case '&':
-                    int[] ref = t.consumeCharacterReference('>', true, false);
+                    int[] ref = t.consumeCharacterReference('>', Tokeniser.ReferenceMode.Attribute);
                     if (ref != null)
                         t.tagPending.appendAttributeValue(ref, pos, r.pos());
                     else
@@ -1837,7 +1837,7 @@ enum TokeniserState {
     }
 
     private static void readCharRef(Tokeniser t, TokeniserState advance) {
-        int[] c = t.consumeCharacterReference(null, false, false);
+        int[] c = t.consumeCharacterReference(null, Tokeniser.ReferenceMode.Text);
         if (c == null)
             t.emit('&');
         else
