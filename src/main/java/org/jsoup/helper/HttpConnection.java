@@ -633,11 +633,12 @@ public class HttpConnection implements Connection {
         private final ReentrantLock executing = new ReentrantLock(); // detects and warns if same request used concurrently
 
         private static final int DefaultTimeoutMillis = 30_000;
+        private static final int DefaultMaxBodyBytes = 2 * 1024 * 1024;
 
         Request() {
             super();
             timeoutMilliseconds = DefaultTimeoutMillis;
-            maxBodySizeBytes = 1024 * 1024 * 2; // 2MB
+            maxBodySizeBytes = DefaultMaxBodyBytes;
             followRedirects = true;
             data = new ArrayList<>();
             method = Method.GET;
