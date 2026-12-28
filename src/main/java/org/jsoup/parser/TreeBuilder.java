@@ -100,7 +100,7 @@ abstract class TreeBuilder {
         initialiseParse(input, "", parser);
         try {
             tokeniser.attributeFragment = true;
-            Token.Tag tag = tokeniser.createTagPending(true);
+            Token.Tag tag = tokeniser.beginStartTag();
             tokeniser.transition(TokeniserState.BeforeAttributeName);
             tokeniser.read();
             tag.finaliseTag();
