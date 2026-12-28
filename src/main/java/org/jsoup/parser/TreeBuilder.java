@@ -300,9 +300,7 @@ abstract class TreeBuilder {
     boolean currentElementIs(String normalName, String namespace) {
         if (!hasCurrentElement())
             return false;
-        Element current = currentElement();
-        return current.normalName().equals(normalName)
-            && current.tag().namespace().equals(namespace);
+        return currentElement().elementIs(normalName, namespace);
     }
 
     /**
