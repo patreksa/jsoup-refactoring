@@ -30,6 +30,10 @@ final class UrlBuilder {
             q = StringUtil.borrowBuilder().append(u.getQuery());
     }
 
+    boolean hasPendingQuery() {
+        return q != null;
+    }
+
     URL build() {
         try {
             // use the URI class to encode non-ascii in path

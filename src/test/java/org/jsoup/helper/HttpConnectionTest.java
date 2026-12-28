@@ -312,7 +312,7 @@ public class HttpConnectionTest {
         UrlBuilder builder = new UrlBuilder(url1);
         URL url2 = builder.build();
         assertEquals("https://test.com/foo%20bar/%5BOne%5D?q=white+space#frag", url2.toExternalForm());
-        assertNull(builder.q);
+        assertFalse(builder.hasPendingQuery());
     }
 
     @Test public void encodeUrlSupplementary() throws MalformedURLException {
