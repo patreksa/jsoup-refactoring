@@ -1052,7 +1052,7 @@ public class HttpConnection implements Connection {
             Document doc = DataUtil.parseInputStream(stream, charset, url.toExternalForm(), req.parser());
             truncated |= stream.checkTruncated();
             doc.connection(new HttpConnection(req, this)); // because we're static, don't have the connection obj. // todo - maybe hold in the req?
-            charset = doc.outputSettings().charset().name(); // update charset from meta-equiv, possibly
+            charset = doc.charset().name(); // update charset from meta-equiv, possibly
             safeClose();
             return doc;
         }
