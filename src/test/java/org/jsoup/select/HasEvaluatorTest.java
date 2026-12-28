@@ -94,7 +94,7 @@ class HasEvaluatorTest {
         };
         for (boolean web : new boolean[]{false, true}) {
             HasEvaluator has = mode(web, () -> new HasEvaluator("p", Collections.singletonList(
-                new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(predicate)), HasEvaluator.TraversalMode.Descendants))));
+                new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(predicate)), false, true, false))));
             assertEquals(web, has.matches(context, subject));
         }
     }
@@ -133,7 +133,7 @@ class HasEvaluatorTest {
                     new CombiningEvaluator.And(custom, new Evaluator.Tag("p")),
                     new CombiningEvaluator.Or(new Evaluator.Tag("missing"), custom)}) {
                     HasEvaluator has = new HasEvaluator("p", Collections.singletonList(
-                        new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(composite)), HasEvaluator.TraversalMode.Descendants)));
+                        new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(composite)), false, true, false)));
                     assertTrue(has.matches(context, subject));
                 }
                 return null;
@@ -159,7 +159,7 @@ class HasEvaluatorTest {
                     QueryParser.combinator(new StructuralEvaluator.RelativeAnchor(), '>', prefix),
                     ' ', new Evaluator.Tag("span"));
                 HasEvaluator has = new HasEvaluator("> div span", Collections.singletonList(
-                    new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(relative)), HasEvaluator.TraversalMode.Descendants)));
+                    new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(relative)), false, true, false)));
 
                 assertFalse(has.matches(main, main));
                 assertEquals(1, calls[0]); // all three candidates share the same earlier match
@@ -214,7 +214,7 @@ class HasEvaluatorTest {
                 StructuralEvaluator.Ancestor ancestor = new StructuralEvaluator.Ancestor(prefix);
                 Evaluator relative = new CombiningEvaluator.And(ancestor, new Evaluator.Tag("span"));
                 HasEvaluator has = new HasEvaluator("div span", Collections.singletonList(
-                    new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(relative)), HasEvaluator.TraversalMode.Descendants)));
+                    new HasEvaluator.Traversal(new ArrayList<>(Collections.singletonList(relative)), false, true, false)));
                 assertThrows(IllegalStateException.class, () -> has.matches(main, main));
                 assertTrue(ancestor.threadMemo.get().isEmpty());
                 fail[0] = false;

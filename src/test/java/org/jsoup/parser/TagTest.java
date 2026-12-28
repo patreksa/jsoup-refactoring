@@ -186,12 +186,12 @@ public class TagTest {
         // https://github.com/jhy/jsoup/issues/2323
         Tag img = Tag.valueOf("img");
         Tag input = Tag.valueOf("input");
-        Tag imgBefore = img.clone();
-        Tag inputBefore = input.clone();
+        int imgOpts = img.options;
+        int inputOpts = input.options;
         assertFalse(img.isFormSubmittable());
         assertTrue(input.isFormSubmittable());
-        assertEquals(imgBefore, img);
-        assertEquals(inputBefore, input);
+        assertEquals(imgOpts, img.options);
+        assertEquals(inputOpts, input.options);
     }
 
     @Test void validatesTextTagNames() {
@@ -283,12 +283,20 @@ public class TagTest {
         assertEquals(p1, p2);
         assertNotEquals(p1, tags);
 
-        assertNotEquals(p1, p2.clone().namespace("Other"));
-        assertNotEquals(p1, p2.copyWithCase("P"));
-        Tag differentNormalName = new Tag("p", "pp", NamespaceHtml);
-        for (int bit = 1; bit <= Tag.RcDataRecover; bit <<= 1)
-            if (p1.is(bit)) differentNormalName.set(bit);
-        assertNotEquals(p1, differentNormalName);
-        assertNotEquals(p1, new Tag("p", NamespaceHtml));
+        p2.namespace = "Other";
+        assertNotEquals(p1, p2);
+        p2.namespace = p1.namespace;
+
+        p2.tagName = "P";
+        assertNotEquals(p1, p2);
+        p2.tagName = p1.tagName;
+
+        p2.normalName = "pp";
+        assertNotEquals(p1, p2);
+        p2.normalName = p1.normalName;
+
+        p2.options = 0;
+        assertNotEquals(p1, p2);
+        p2.options = p1.options;
     }
 }

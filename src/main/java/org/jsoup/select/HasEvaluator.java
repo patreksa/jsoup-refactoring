@@ -92,10 +92,14 @@ final class HasEvaluator extends Evaluator {
         private final boolean wantsNodes;
 
         Traversal(ArrayList<Evaluator> alternatives, TraversalMode mode) {
+            this(alternatives, mode.startsAtSibling, mode.descend, mode.nextSiblingOnly);
+        }
+
+        Traversal(ArrayList<Evaluator> alternatives, boolean startsAtSibling, boolean descend, boolean nextSiblingOnly) {
             evaluator = alternatives.size() == 1 ? alternatives.get(0) : new CombiningEvaluator.Or(alternatives);
-            this.startsAtSibling = mode.startsAtSibling;
-            this.descend = mode.descend;
-            this.nextSiblingOnly = mode.nextSiblingOnly;
+            this.startsAtSibling = startsAtSibling;
+            this.descend = descend;
+            this.nextSiblingOnly = nextSiblingOnly;
             wantsNodes = evaluator.wantsNodes();
         }
 

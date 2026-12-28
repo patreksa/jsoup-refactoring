@@ -243,6 +243,10 @@ public final class DataUtil {
         }
     }
 
+    static Document parseInputStream(CharsetDoc charsetDoc, String baseUri, Parser parser) throws IOException {
+        return charsetDoc.parse(baseUri, parser);
+    }
+
     static Document parseInputStream(@Nullable ControllableInputStream input, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
         if (input == null) return new Document(baseUri); // empty body
 

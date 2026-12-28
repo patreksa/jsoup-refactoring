@@ -21,17 +21,13 @@ import static org.jsoup.helper.DataUtil.UTF_8;
  the query string (or the fragment/anchor) are escaped, but any existing escapes in those components are preserved.</p>
  */
 final class UrlBuilder {
-    private URL u;
-    private @Nullable StringBuilder q;
+    URL u;
+    @Nullable StringBuilder q;
 
     UrlBuilder(URL inputUrl) {
         this.u = inputUrl;
         if (u.getQuery() != null)
             q = StringUtil.borrowBuilder().append(u.getQuery());
-    }
-
-    boolean hasPendingQuery() {
-        return q != null;
     }
 
     URL build() {

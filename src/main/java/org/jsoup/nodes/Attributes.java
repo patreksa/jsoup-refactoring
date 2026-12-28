@@ -55,19 +55,8 @@ public class Attributes implements Iterable<Attribute>, Cloneable {
 
     // the number of instance fields is kept as low as possible giving an object size of 24 bytes
     int size = 0; // number of slots used (not total capacity, which is keys.length). Package visible for actual size (incl internal)
-    private @Nullable String[] keys = new String[InitialCapacity];
-    private @Nullable Object[] vals = new Object[InitialCapacity];
-
-    String keyAt(int index) {
-        String key = keys[index];
-        assert key != null;
-        return key;
-    }
-
-    @Nullable String valueAt(int index) {
-        return (String) vals[index];
-    }
-
+    @Nullable String[] keys = new String[InitialCapacity]; // keys is not null, but contents may be. Same for vals
+    @Nullable Object[] vals = new Object[InitialCapacity]; // Genericish: all non-internal attribute values must be Strings and are cast on access.
     // todo - make keys iterable without creating Attribute objects
 
     // check there's room for more

@@ -94,8 +94,8 @@ public class TagSet {
         }
         tag.setParserOptions();
 
-        tags.computeIfAbsent(tag.registryNamespace(), ns -> new HashMap<>())
-            .put(tag.registryName(), tag);
+        tags.computeIfAbsent(tag.namespace, ns -> new HashMap<>())
+            .put(tag.tagName, tag);
     }
 
     /**
@@ -150,7 +150,8 @@ public class TagSet {
         tag = get(normalName, namespace);
         if (tag != null) {
             if (preserveTagCase && !tagName.equals(normalName)) {
-                tag = tag.copyWithCase(tagName);
+                tag = tag.clone(); // copy so that the name update doesn't reset all instances
+                tag.tagName = tagName;
                 doAdd(tag);
             }
             return tag;
@@ -302,6 +303,7 @@ public class TagSet {
             Tag tag = get(tagName, namespace);
             if (tag == null) {
                 tag = new Tag(tagName, tagName, namespace); // normal name is already normal here
+                tag.options = 0; // clear defaults
                 add(tag);
             }
             tagModifier.accept(tag);

@@ -19,7 +19,8 @@ final class AttributeSerializer {
         final Syntax syntax = out.syntax();
         @Nullable Set<String> usedKeys = null; // avoid allocation for normal serialization
         for (int i = 0; i < sz; i++) {
-            String key = attributes.keyAt(i);
+            String key = attributes.keys[i];
+            assert key != null;
             if (Attributes.isInternalKey(key))
                 continue;
             String validated = Attribute.getValidKey(key, syntax);
@@ -30,7 +31,7 @@ final class AttributeSerializer {
                 while (!usedKeys.add(comparisonKey(validated, syntax)))
                     validated = StringUtil.concat('_', validated);
             }
-            Attribute.htmlNoValidate(validated, attributes.valueAt(i), accum.append(' '), out);
+            Attribute.htmlNoValidate(validated, (String) attributes.vals[i], accum.append(' '), out);
         }
     }
 
@@ -38,7 +39,8 @@ final class AttributeSerializer {
     private static Set<String> collectSourceKeys(Attributes attributes, Syntax syntax) {
         Set<String> sourceKeys = new HashSet<>(attributes.size);
         for (int i = 0; i < attributes.size; i++) {
-            String key = attributes.keyAt(i);
+            String key = attributes.keys[i];
+            assert key != null;
             if (!Attributes.isInternalKey(key))
                 sourceKeys.add(comparisonKey(key, syntax));
         }
