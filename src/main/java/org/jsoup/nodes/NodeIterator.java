@@ -91,23 +91,7 @@ public class NodeIterator<T extends Node> implements Iterator<T> {
     private @Nullable T findNextNode() {
         Node node = current;
         while (true) {
-            if (node.childNodeSize() > 0)
-                node = node.childNode(0);                   // descend children
-            else if (root.equals(node))
-                node = null;                                // complete when all children of root are fully visited
-            else if (node.nextSibling() != null)
-                node = node.nextSibling();                  // in a descendant with no more children; traverse
-            else {
-                while (true) {
-                    node = node.parent();                   // pop out of descendants
-                    if (node == null || root.equals(node))
-                        return null;                        // got back to root; complete
-                    if (node.nextSibling() != null) {
-                        node = node.nextSibling();          // traverse
-                        break;
-                    }
-                }
-            }
+            node = node.nextInTree(root);
             if (node == null)
                 return null;                                // reached the end
 
