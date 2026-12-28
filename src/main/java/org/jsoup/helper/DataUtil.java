@@ -218,6 +218,29 @@ public final class DataUtil {
             this.input = input;
             this.doc = doc;
         }
+
+        Document parse(String baseUri, Parser parser) throws IOException {
+            // if doc != null it was fully parsed during charset detection; so just return that
+            if (this.doc != null)
+                return this.doc;
+
+            Validate.notNull(input);
+            final Document doc;
+            try (Reader reader = new SimpleStreamReader(input, charset)) {
+                try {
+                    doc = parser.parseInput(reader, baseUri);
+                } catch (UncheckedIOException e) {
+                    // io exception when parsing (not seen before because reading the stream as we go)
+                    throw e.getCause();
+                }
+                doc.outputSettings().charset(charset);
+                if (!charset.canEncode()) {
+                    // some charsets can read but not encode; switch to an encodable charset and update the meta el
+                    doc.charset(UTF_8);
+                }
+            }
+            return doc;
+        }
     }
 
     static Document parseInputStream(@Nullable ControllableInputStream input, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
@@ -227,7 +250,7 @@ public final class DataUtil {
         CharsetDoc charsetDoc = null;
         try {
             charsetDoc = detectCharset(input, charsetName, baseUri, parser);
-            doc = parseInputStream(charsetDoc, baseUri, parser);
+            doc = charsetDoc.parse(baseUri, parser);
         } finally {
             if (charsetDoc != null)
                 charsetDoc.input.close();
@@ -318,31 +341,6 @@ public final class DataUtil {
             charsetName = defaultCharsetName;
         Charset charset = charsetName.equals(defaultCharsetName) ? UTF_8 : Charset.forName(charsetName);
         return new CharsetDoc(charset, doc, input);
-    }
-
-    static Document parseInputStream(CharsetDoc charsetDoc, String baseUri, Parser parser) throws IOException {
-        // if doc != null it was fully parsed during charset detection; so just return that
-        if (charsetDoc.doc != null)
-            return charsetDoc.doc;
-
-        final InputStream input = charsetDoc.input;
-        Validate.notNull(input);
-        final Document doc;
-        final Charset charset = charsetDoc.charset;
-        try (Reader reader = new SimpleStreamReader(input, charset)) {
-            try {
-                doc = parser.parseInput(reader, baseUri);
-            } catch (UncheckedIOException e) {
-                // io exception when parsing (not seen before because reading the stream as we go)
-                throw e.getCause();
-            }
-            doc.outputSettings().charset(charset);
-            if (!charset.canEncode()) {
-                // some charsets can read but not encode; switch to an encodable charset and update the meta el
-                doc.charset(UTF_8);
-            }
-        }
-        return doc;
     }
 
     /**

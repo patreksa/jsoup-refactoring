@@ -385,7 +385,7 @@ public class DataUtilTest {
         ControllableInputStream in = ControllableInputStream.wrap(new BufferedOnceAvailableStream(bytes), 0);
 
         DataUtil.CharsetDoc charsetDoc = DataUtil.detectCharset(in, null, "http://example.com/", Parser.htmlParser());
-        Document doc = DataUtil.parseInputStream(charsetDoc, "http://example.com/", Parser.htmlParser());
+        Document doc = charsetDoc.parse("http://example.com/", Parser.htmlParser());
 
         assertNotNull(doc.selectFirst("hr"), "hr should survive the sniff + full parse");
     }
