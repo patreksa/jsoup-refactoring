@@ -303,9 +303,16 @@ final class Tokeniser {
         }
     }
 
-    Token.Tag createTagPending(boolean start) {
-        tagPending = start ? startPending.reset() : endPending.reset();
-        return tagPending;
+    Token.StartTag beginStartTag() {
+        Token.StartTag start = startPending.reset();
+        tagPending = start;
+        return start;
+    }
+
+    Token.EndTag beginEndTag() {
+        Token.EndTag end = endPending.reset();
+        tagPending = end;
+        return end;
     }
 
     Token.XmlDecl createXmlDeclPending(boolean isDeclaration) {
@@ -374,7 +381,7 @@ final class Tokeniser {
 
         if (reader.containsIgnoreCase("</" + lastStartTag)) return false;
 
-        tagPending = createTagPending(false).name(lastStartTag);
+        beginEndTag().name(lastStartTag);
         emitTagPending();
         int start = reader.pos() - 1; // the '<' was consumed before entering RcdataLessthanSign
         tagPending.startPos(start);

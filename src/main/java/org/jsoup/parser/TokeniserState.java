@@ -135,7 +135,7 @@ enum TokeniserState {
                     break;
                 default:
                     if (r.matchesAsciiAlpha()) {
-                        t.createTagPending(true);
+                        t.beginStartTag();
                         t.transition(TagName);
                     } else {
                         t.error(this);
@@ -153,7 +153,7 @@ enum TokeniserState {
                 t.emit("</");
                 t.transition(Data);
             } else if (r.matchesAsciiAlpha()) {
-                t.createTagPending(false);
+                t.beginEndTag();
                 t.transition(TagName);
             } else if (r.matches('>')) {
                 t.error(this);
@@ -1848,7 +1848,7 @@ enum TokeniserState {
     /** Starts a text end tag candidate, or returns to its text state. */
     private static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
         if (r.matchesAsciiAlpha()) {
-            t.createTagPending(false);
+            t.beginEndTag();
             t.transition(endTagNameState);
         } else {
             t.emit("</");
